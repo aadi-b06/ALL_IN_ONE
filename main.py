@@ -85,6 +85,7 @@ def print_summary(scraped: int, new: int) -> None:
 
 def main() -> None:
     from common.db import insert_new_opportunities
+    from common.filters import filter_tech_opportunities
     from common.notify import notify_telegram
 
     # 1. Discover + run scrapers
@@ -94,10 +95,11 @@ def main() -> None:
         sys.exit(1)
 
     all_listings = run_scrapers(modules)
+    all_listings = filter_tech_opportunities(all_listings)
     scraped_count = len(all_listings)
 
     if not all_listings:
-        logger.warning("All scrapers returned 0 listings. Nothing to insert.")
+        logger.warning("No matching tech/IT listings found. Nothing to insert.")
         print_summary(0, 0)
         return
 

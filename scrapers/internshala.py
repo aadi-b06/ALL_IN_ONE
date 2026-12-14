@@ -228,19 +228,28 @@ def _next_page_url(soup: BeautifulSoup) -> Optional[str]:
 # Public API
 # ---------------------------------------------------------------------------
 
-def scrape(city: str = "pune", pages: int = 5) -> list[dict]:
+def scrape(
+    city: str = "pune",
+    pages: int = 5,
+    category: Optional[str] = "computer-science",
+) -> list[dict]:
     """
     Scrape Internshala internship listings for *city*.
 
     Args:
-        city:  City slug as used in Internshala URLs (e.g. 'pune', 'mumbai').
-        pages: Maximum number of pages to fetch (each page ≈ 12 listings).
+        city:     City slug as used in Internshala URLs (e.g. 'pune', 'mumbai').
+        pages:    Maximum number of pages to fetch (each page ≈ 12-40 listings).
+        category: Internshala category slug (e.g. 'computer-science').
+                  Pass None or '' to scrape all categories.
 
     Returns:
         List of opportunity dicts matching the DB schema
         (without id / scraped_at — those are set on insert).
     """
-    start_url = f"{BASE_URL}/internships/internship-in-{city}/"
+    if category:
+        start_url = f"{BASE_URL}/internships/{category}-internship-in-{city}/"
+    else:
+        start_url = f"{BASE_URL}/internships/internship-in-{city}/"
     session = requests.Session()
     session.headers.update(HEADERS)
 
